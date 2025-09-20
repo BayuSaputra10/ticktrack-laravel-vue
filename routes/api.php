@@ -10,6 +10,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [App\Http\Controllers\AuthController::class, 'me']);
     Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout']);
     Route::post('/tickets', [App\Http\Controllers\TicketController::class, 'store']);
+
+    Route::get('/dashboard/statistics', [App\Http\Controllers\DashboardController::class, 'getStatistic']);
+
     Route::get('/ticket', [App\Http\Controllers\TicketController::class, 'index']);
     Route::get('/ticket/{code}', [App\Http\Controllers\TicketController::class, 'show']);
+    Route::post('/ticket-reply/{code}', [App\Http\Controllers\TicketController::class, 'storeReply']);
 });

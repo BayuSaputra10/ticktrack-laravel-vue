@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TicketReplyStoreRequest;
 use App\Http\Requests\TicketRequestStore;
+use App\Models\TicketReply;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Ticket;
 use App\Http\Resources\TicketResource;
 use Exception;
+use App\Http\Resources\TicketReplyResource;
 
 class TicketController extends Controller
 {
@@ -124,6 +127,61 @@ class TicketController extends Controller
             ], 500);
         }
     }
+
+
+    public function storeReply(TicketReplyStoreRequest $request, string $code)
+{
+    $data = $request->validated();
+
+    DB::beginTransaction();
+
+    try {
+        $ticket = Ticket::where('code', $code)->first();
+        if (!$ticket) {
+            return response()->json([
+                'message' => 'Tiket Tidak Ditemukan'
+            ], 404);
+        }
+
+        if (auth()->user()->role != 'admin' && $ticket->user_id != auth()->user()->id) {
+            return response()->json([
+                'message' => 'Anda Tidak Memiliki Akses'
+            ], 403);
+        }
+
+        // Simpan pesan baru
+        $ticketReply = new TicketReply();
+        $ticketReply->ticket_id = $ticket->id;
+        $ticketReply->user_id = auth()->user()->id;
+        $ticketReply->content = $data['content'];
+        $ticketReply->status = $ticket->status; // Set status balasan sesuai status tiket saat ini
+        $ticketReply->save();
+
+        // Admin boleh update status tiket
+        if (auth()->user()->role == 'admin' && isset($data['status'])) {
+            $ticket->status = $data['status'];
+            if ($data['status'] === 'resolved') {
+                $ticket->completed_at = now();
+            }
+            $ticket->save();
+        }
+
+        DB::commit();
+
+        return response()->json([
+            'message' => 'Balasan berhasil ditambahkan',
+            'data' => new TicketReplyResource($ticketReply)
+        ], 201);
+
+    } catch (Exception $th) {
+        DB::rollBack();
+        return response()->json([
+            'message' => 'Gagal menambahkan balasan',
+            'data' => $th->getMessage()
+        ], 500);
+    }
+}
+
 
     /**
      * Show the form for editing the specified resource.

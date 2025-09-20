@@ -14,12 +14,13 @@ class TicketReplyResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
+         return [
             'id' => $this->id,
             'user' => new UserResource($this->user),
             'content' => $this->content,
+            'status' => $this->status,
             'created_at' => $this->created_at,
-
+            'updated_at' => $this->updated_at,
         ];
     }
 }

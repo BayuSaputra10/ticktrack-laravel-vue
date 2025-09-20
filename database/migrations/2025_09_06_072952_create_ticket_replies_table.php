@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('ticket_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->longText('content');
+            $table->enum('status', ['open', 'onprogress', 'resolved', 'rejected'])->default('open');
             $table->timestamps();
         });
     }
